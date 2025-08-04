@@ -1,0 +1,98 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: telegram-instagram-processor
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/execution-environment: gen2
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "10"
+        autoscaling.knative.dev/minScale: "0"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/execution-environment: gen2
+    spec:
+      containerConcurrency: 10
+      timeoutSeconds: 3600
+      containers:
+      - image: gcr.io/PROJECT_ID/telegram-instagram-processor:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "false"
+        - name: PORT
+          value: "8000"
+        - name: TELEGRAM_BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: telegram-bot-token
+              key: token
+        - name: TELEGRAM_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: telegram-webhook-secret
+              key: secret
+        - name: INSTAGRAM_ACCESS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: instagram-access-token
+              key: token
+        - name: INSTAGRAM_USER_ID
+          valueFrom:
+            secretKeyRef:
+              name: instagram-user-id
+              key: user_id
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: gemini-api-key
+              key: api_key
+        - name: GOOGLE_APPLICATION_CREDENTIALS
+          value: "/app/service-account.json"
+        - name: GOOGLE_DRIVE_FOLDER_ID
+          valueFrom:
+            secretKeyRef:
+              name: google-drive-folder-id
+              key: folder_id
+        - name: TEMP_DIR
+          value: "/tmp/video_processor"
+        - name: BACKGROUNDS_DIR
+          value: "backgrounds"
+        - name: FFMPEG_PATH
+          value: "ffmpeg"
+        volumeMounts:
+        - name: service-account
+          mountPath: /app/service-account.json
+          subPath: service-account.json
+          readOnly: true
+        resources:
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+          requests:
+            cpu: "500m"
+            memory: "1Gi"
+        livenessProbe:
+          httpGet:
+            path: /health/
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/readiness
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+      volumes:
+      - name: service-account
+        secret:
+          secretName: google-service-account
+          items:
+          - key: service-account.json
+            path: service-account.json
