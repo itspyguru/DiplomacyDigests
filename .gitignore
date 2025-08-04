@@ -119,18 +119,43 @@ celerybeat.pid
 # SageMath parsed files
 *.sage.py
 
-# Environments
+# Python Virtual Environments
 .env
 .env.local
 .env.development
 .env.test
 .env.production
-.venv
+.venv/
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+.python-version
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Next.js
+.next/
+out/
+build/
+
+# Frontend Environment Files
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Package manager lock files (optional - team preference)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
 
 # Spyder project settings
 .spyderproject
